@@ -3,6 +3,8 @@
 Yitzchak Shmalo, Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and
 Engineering, The Hebrew University of Jerusalem.
 
+Zenodo: https://doi.org/10.5281/zenodo.24749758
+
 In the congested clique with b-bit messages, listing every simple p-cycle of an n-vertex input graph, for a fixed
 p >= 4, takes Theta_p(1 + n^(1-2/p)/b) rounds, for deterministic algorithms, for randomized algorithms that succeed
 with probability 2/3, and for expected rounds. With b = Theta(log n) the partition algorithm of Dolev, Lenzen and
