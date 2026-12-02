@@ -1,0 +1,481 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CP}{\mathcal C_p}
+\newcommand{\fall}[2]{(#1)_{#2}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+
+\title{Listing cycles in the congested clique}
+\author{Yitzchak Shmalo}
+\date{December 2026}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and
+Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+\subjclass[2020]{68W15, 68Q17, 05C38}
+\keywords{congested clique, subgraph listing, cycles, round complexity, lower bounds}
+
+\begin{document}
+
+\begin{abstract}
+In the congested clique with $b$-bit messages, listing every simple $p$-cycle of an $n$-vertex
+input graph, for a fixed $p\ge4$, takes $\Theta_p(1+n^{1-2/p}/b)$ rounds, for deterministic algorithms, for randomized algorithms
+that succeed with probability $2/3$, and for expected rounds. With $b=\Theta(\log n)$ the partition algorithm of
+Dolev, Lenzen and Peled is therefore optimal for cycles. The lower bound combines the counting argument of Izumi
+and Le Gall and of Fischer, Gonen, Kuhn and Oshman with Rivin's bound $(2m)^{p/2}/(2p)$ on the number of
+$p$-cycles in a graph with $m$ edges. Planting the random graph on part of the vertex set gives
+$\Omega_p(m/(n^{1+2/p}b))$ rounds for inputs with at most $m$ edges, within a logarithmic factor of the known
+upper bound when $b=\Theta(\log n)$. This answers, for the worst case over $n$-vertex inputs, a question of
+Censor-Hillel on the round complexity of cycle listing in the congested clique.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+In the congested clique, $n$ processors, one for each vertex of an input graph $G$, communicate in synchronous
+rounds over a complete network. Initially each processor knows the edges at its own vertex, and in each round
+it may send a message of $b\ge1$ bits to every other processor; usually $b=\Theta(\log n)$. In the listing problem
+for a fixed pattern $H$, the processors must jointly output every copy of $H$ in $G$.
+
+For every pattern on $p$ vertices, Dolev, Lenzen and Peled~\cite[Theorem~3.8 and Remark~3.7]{DLP} partition the
+vertices into about $n^{1/p}$ classes and give each $p$-tuple of classes to its own processor. This gathers
+enough of the graph in $O(n^{1-2/p}/\log n)$ rounds that every copy of the pattern is seen by some processor.
+For triangles, Izumi and Le Gall~\cite{ILG} showed that $\Omega(n^{1/3}/\log n)$ rounds are needed, so the
+partition algorithm is optimal there. Fischer, Gonen, Kuhn and Oshman~\cite[Section~1.1]{FGKO} extended the lower
+bound to $\widetilde\Omega(n^{1-2/s})$ for listing $s$-cliques. The extension rests on the fact that a graph with
+$m$ edges contains $O(m^{s/2})$ copies of $K_s$~\cite[Lemma~1.3]{FGKO}. For sparse graphs, Censor-Hillel,
+Fischer, Gonen, Le Gall, Leitersdorf and Oshman~\cite[Theorem~2]{CFGLLO} list a $p$-vertex pattern with $k$ edges
+in $O(k\max\{m,n^{1+1/p}\}/n^{1+2/p}+p)$ rounds. For a fixed cycle this is $O_p(1+m/n^{1+2/p})$. They also detect
+every fixed even cycle in a constant number of rounds~\cite[Corollary~3]{CFGLLO}.
+
+In a 2025 survey talk Censor-Hillel listed the upper bound $\widetilde O(n^{1-2/p})$ for listing $C_p$ in the
+congested clique and asked for its round complexity~\cite[slide~54]{ADGA}; her survey~\cite[Section~4]{Survey}
+records the same upper bound for cycles, and the tight cases listed in~\cite[Section~1]{CFGLLO} are triangles and
+cliques. Theorem~\ref{thm:main} answers this
+for the worst case over all graphs on $n$ vertices. The partition bound is tight for every cycle length $p\ge4$,
+including the logarithmic factor.
+
+The idea of the lower bound is simple. In $r$ rounds a processor sees its own row and about $rnb$ further bits,
+so its view takes at most about $2^{rnb}$ values. Whatever it outputs, all the edges of its output cycles must
+be present in a uniformly random graph, and a fixed set of $k$ pairs is present with probability $2^{-k}$. So,
+outside an event of small probability, no processor can output cycles covering much more than $rnb$ edges. A
+graph with few edges carries few cycles, while $G(n,1/2)$ carries about $n^p/(2p\,2^p)$ of them. Every one of
+those cycles has to be output by one of only $n$ processors, and comparing the two counts bounds $r$ from below.
+
+This is the counting argument of~\cite{ILG,FGKO}. The ingredient specific to cycles is
+Lemma~\ref{lem:spectral}: a graph with $m$ edges has at most $(2m)^{p/2}/(2p)$ cycles of length $p$. By the
+general theorem of Alon~\cite{Alon} the exponent $p/2$ is the right one, since $p/2$ is the fractional edge-cover
+number of $C_p$. For prime $p$ the inequality is due to Rivin~\cite[(9)]{Rivin}, who proves it by the trace of
+$A^p$ and states the weaker constant $2^{p/2-1}$ for general $p$~\cite[(10)]{Rivin}; we include the same short
+proof, which gives $(2m)^{p/2}/(2p)$ for every $p\ge3$. The
+counting step is written for randomized algorithms with two-sided error, as Lemma~\ref{lem:views}. Lemmas~\ref{lem:spectral}
+and~\ref{lem:views} together give, for every cycle length, a lower bound matching the partition algorithm, with the logarithmic factor. Planting the random graph on about
+$\sqrt{2m}$ vertices, as is done for cliques in~\cite{CLL}, gives $\Omega_p(m/(n^{1+2/p}b))$ rounds for inputs
+with at most $m$ edges (Proposition~\ref{prop:sparse}); for $b=\Theta(\log n)$ this is within a logarithmic factor
+of the upper bound of~\cite{CFGLLO}.
+
+Throughout, $O$, $\Omega$ and $\Theta$ denote upper, lower and two-sided bounds up to constant factors, which
+never depend on $n$, $m$ or $b$. A subscript, as in $O_p$ or $\Omega_H$, names what the constants may depend on,
+and a tilde, as in $\widetilde O$, means that factors polylogarithmic in $n$ are suppressed as well.
+
+\section{Model and results}\label{sec:model}
+
+The input is a simple undirected graph $G$ whose vertex set is the set $[n]$ of integers from $1$ to $n$, and the
+labels are known to everyone. Processor $i$ initially knows the adjacency row of vertex $i$. In each round each processor sends to
+every other processor one symbol from an alphabet of size at most $2^b$, where $b\ge1$ is an integer. Silence, if it is distinguishable,
+counts as a symbol; if silence is an extra symbol beside $2^b$ messages, replacing $b$ by $b+1$ changes only the
+constants below. Local computation and memory are free, and so is writing to a local output.
+
+A copy of the $p$-cycle in $G$ is a cyclic sequence of $p$ distinct vertices, consecutive ones adjacent, taken
+up to rotation and reversal; chords are allowed. Thus $K_4$ has three copies of $C_4$. We write $\CP(H)$ for the
+set of copies of the $p$-cycle in a graph $H$. An algorithm lists $p$-cycles if, at the end, the union of the
+outputs of all processors is exactly $\CP(G)$. Any processor may output any copy, and duplicates are allowed. A
+randomized algorithm may use public and private coins, chosen independently of the input. It succeeds with
+probability at least $2/3$ if, for every input graph, the union of the outputs equals $\CP(G)$ with probability
+at least $2/3$. The number of rounds of a run is the last round in which some processor has not yet stopped. The
+number of rounds of an $r$-round algorithm is at most $r$ for every input and every outcome of the coins.
+
+We write $\fall{n}{p}=n(n-1)\cdots(n-p+1)$. All logarithms have base two.
+
+\begin{theorem}\label{thm:main}
+Fix $p\ge4$ and let $N_p=\max\{4096,\,2^{p+4}p\}$.
+\begin{enumerate}
+\item If $n\ge N_p$, every $r$-round algorithm that lists $p$-cycles with probability at least $2/3$ has
+\begin{equation}\label{eq:lower}
+ r\ \ge\ \frac{n^{1-2/p}}{32b}.
+\end{equation}
+\item For $n\ge p$ and every integer $b\ge1$ there is a deterministic algorithm that lists $p$-cycles in at most
+\begin{equation}\label{eq:upper}
+ 2\ceil{\frac{9p\,n^{1-2/p}}{b}+3p\,n^{-1/p}}
+\end{equation}
+rounds.
+\end{enumerate}
+Consequently the round complexity of listing $p$-cycles is $\Theta_p(1+n^{1-2/p}/b)$ as $n\to\infty$, and
+$\Theta_p(n^{1-2/p}/\log n)$ when $b=\Theta(\log n)$.
+\end{theorem}
+
+Since every listing algorithm for $n\ge N_p$ needs at least one round, the two parts give the stated order. The
+upper bound is the algorithm of~\cite{DLP}; we prove it in Section~\ref{sec:upper} only to fix the output
+convention, the rounding and the packing of bits. The constants are chosen for a short proof. The lower bound
+also holds for expected rounds.
+
+\begin{corollary}\label{cor:expected}
+Let $n\ge N_p$. If an algorithm lists $p$-cycles with probability at least $2/3$ on every input, and its expected
+number of rounds is at most $T$ on every input, then
+\[
+ T\ \ge\ \max\left\{\frac16,\ \frac{n^{1-2/p}}{192b}\right\}.
+\]
+\end{corollary}
+
+\section{The number of cycles supported by an edge set}\label{sec:count}
+
+\begin{lemma}[cf.~\cite{Rivin}]\label{lem:spectral}
+If $p\ge3$ and $H$ is a graph with $m$ edges, then
+\[
+ |\CP(H)|\ \le\ \frac{(2m)^{p/2}}{2p}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $A$ be the adjacency matrix of $H$ and $\lambda_1,\dots,\lambda_N$ its eigenvalues, which are real with
+$\sum_j\lambda_j^2=\operatorname{tr}A^2=2m$. Each copy of the $p$-cycle gives $2p$ distinct closed walks of
+length $p$ (a choice of starting vertex and of direction), so $2p\,|\CP(H)|\le\operatorname{tr}A^p$. If $m=0$
+there is nothing to prove. Otherwise $\lambda_j^2\le2m$ for every $j$, and
+\[
+ \operatorname{tr}A^p\ \le\ \sum_j|\lambda_j|^p\ \le\ (2m)^{(p-2)/2}\sum_j\lambda_j^2\ =\ (2m)^{p/2}.
+\]
+This argument does not use the sign of the eigenvalues, so it applies for odd $p$ as well.
+\end{proof}
+
+For $H=K_t$ the ratio of the two sides is $\fall{t}{p}/(t(t-1))^{p/2}$, which tends to $1$ as $t\to\infty$, so
+the constant is asymptotically sharp. The inequality cannot be improved to $O_p(m^{(p-1)/2})$.
+
+\section{Local views and correct outputs}\label{sec:views}
+
+For a run of an algorithm, let $F_i$ be the union of the edge sets of the cycles output by processor $i$, and let
+$S$ be the event that the union of all outputs equals $\CP(G)$.
+
+\begin{lemma}\label{lem:views}
+Let $G$ be the random graph $G(n,1/2)$, and run an algorithm with at most $r$ rounds on $G$, with coins
+independent of $G$. Put $s=(n-1)+r(n-1)b$. Then for every integer $k$,
+\[
+ \Pr\Bigl(S\ \text{and}\ \max_i|F_i|\ge k\Bigr)\ \le\ n\,2^{s-k},
+\]
+where the probability is over the graph and the coins.
+\end{lemma}
+
+\begin{proof}
+Fix the outcome of all coins; the algorithm becomes deterministic. The view of processor $i$ consists of its
+adjacency row, which has $n-1$ bits, and the sequence of symbols it receives, padded to $r$ rounds by treating a
+processor that has stopped as sending a fixed symbol, which has at most $r(n-1)b$ bits. The view determines everything processor $i$ sends, computes and outputs. Hence processor $i$
+has at most $2^s$ possible views.
+
+Fix a processor $i$ and a view $v$ of it, and let $F(v)$ be the union of the edge sets of the cycles that
+processor $i$ outputs when its view is $v$. This is a fixed set of pairs of vertices. On the event $S$ every
+output cycle is a cycle of $G$, so every pair in $F(v)$ is an edge of $G$. Therefore
+\[
+ \Pr_G\bigl(\text{the view of $i$ is $v$, and $S$}\bigr)\ \le\ \Pr_G\bigl(F(v)\subseteq E(G)\bigr)\ =\ 2^{-|F(v)|}.
+\]
+Summing over the views $v$ of $i$ with $|F(v)|\ge k$, of which there are at most $2^s$, and then over the $n$
+processors, gives the bound for this outcome of the coins. Averaging over the coins proves the lemma.
+\end{proof}
+
+No independence of the edges of $G$ given a transcript is used, and an output need not be forced by the view: a
+processor that knows only that two unknown edges have the same status and guesses that both are present is right
+on one of the two inputs consistent with its view, and the lemma still applies.
+
+\section{Many cycles in a random graph}\label{sec:dense}
+
+\begin{lemma}\label{lem:dense}
+Let $n\ge p\ge4$, let $G=G(n,1/2)$ and $X=|\CP(G)|$. Then
+\[
+ \mu:=\mathbb E X=\frac{\fall{n}{p}}{2p\,2^p}
+ \qquad\text{and}\qquad
+ \Pr(X<\mu/2)\ \le\ \frac{2^{2p+3}p^2}{n(n-1)}.
+\]
+In particular $\Pr(X<\mu/2)\le1/16$ when $n\ge2^{p+4}p$.
+\end{lemma}
+
+\begin{proof}
+For an injective tuple $a=(a_1,\dots,a_p)$ of vertices let $I_a$ be the indicator that $a_ja_{j+1}$ is an edge of
+$G$ for every $j$, with indices mod $p$. Then $Y=\sum_aI_a=2pX$ and $\mathbb EY=\fall{n}{p}2^{-p}$, which gives
+$\mu$.
+
+Two indicators whose edge sets are disjoint are independent, even if the tuples share vertices. For a fixed
+tuple $a$, the number of tuples $d$ that share an edge with $a$ is at most $2p^2\fall{n-2}{p-2}$: choose the
+edge of $a$, its position in $d$ and its orientation there, then complete $d$. Every covariance is at most one,
+so
+\[
+ \frac{\operatorname{Var}Y}{(\mathbb EY)^2}
+ \ \le\ \frac{\fall{n}{p}\cdot2p^2\fall{n-2}{p-2}}{\fall{n}{p}^2\,2^{-2p}}
+ \ =\ \frac{2^{2p+1}p^2}{n(n-1)}.
+\]
+By Chebyshev's inequality, $\Pr(Y<\mathbb EY/2)\le4\operatorname{Var}Y/(\mathbb EY)^2$, which is the stated
+bound. If $n\ge2^{p+4}p$ then $n(n-1)\ge n^2/2\ge2^{2p+7}p^2$, and the bound is at most $1/16$.
+\end{proof}
+
+\section{Proof of the lower bound}\label{sec:lower}
+
+Let $n\ge N_p$ and consider an $r$-round algorithm that lists $p$-cycles with probability at least $2/3$. Run it
+on $G=G(n,1/2)$ and put
+\[
+ c=\ceil{\log(8n)},\qquad k=s+c,
+\]
+with $s$ as in Lemma~\ref{lem:views}. Then $n2^{s-k}\le1/8$. The event $S$ has probability at least $2/3$, since
+it does on every input. By Lemmas~\ref{lem:views} and~\ref{lem:dense},
+\[
+ \Pr\Bigl(S,\ X\ge\mu/2,\ \max_i|F_i|<k\Bigr)\ \ge\ \frac23-\frac1{16}-\frac18\ =\ \frac{23}{48}\ >\ 0.
+\]
+Fix a run in this event. Every cycle of $G$ is output by some processor, and the cycles output by processor $i$
+lie in the graph $([n],F_i)$, which has at most $k-1$ edges. By Lemma~\ref{lem:spectral},
+\[
+ \frac{\fall{n}{p}}{2p\,2^{p+1}}\ \le\ X\ \le\ \sum_{i=1}^n\bigl|\CP\bigl(([n],F_i)\bigr)\bigr|
+ \ \le\ \frac{n\,(2(k-1))^{p/2}}{2p}.
+\]
+Since $n\ge2^{p+4}p\ge p(p-1)$,
+\[
+ \frac{\fall{n}{p}}{n^p}=\prod_{j=0}^{p-1}\Bigl(1-\frac jn\Bigr)\ \ge\ 1-\sum_{j=0}^{p-1}\frac jn
+ \ =\ 1-\frac{p(p-1)}{2n}\ \ge\ \frac12 .
+\]
+Rearranging the previous display and using $p\ge4$,
+\begin{equation}\label{eq:key}
+ k-1\ \ge\ \frac12\Bigl(\frac{\fall{n}{p}}{2^{p+1}n}\Bigr)^{2/p}
+ \ \ge\ \frac{n^{2-2/p}}{2^{3+4/p}}\ \ge\ \frac{n^{2-2/p}}{16}.
+\end{equation}
+Now $k-1=r(n-1)b+(n-1)+(c-1)$, and $c-1\le n+1$, so $(n-1)+(c-1)\le2n$. For $n\ge4096$ and $p\ge4$ we have
+$n^{1-2/p}\ge\sqrt n\ge64$, hence $2n\le n^{2-2/p}/32$. With~\eqref{eq:key} this gives
+\[
+ r(n-1)b\ \ge\ \frac{n^{2-2/p}}{32},
+\]
+and~\eqref{eq:lower} follows from $n-1<n$.
+
+\begin{proof}[Proof of Corollary~\ref{cor:expected}]
+The argument above works for any success probability above $1/16+1/8$; with success probability $1/2$ the
+positive lower bound becomes $1/2-1/16-1/8=5/16$, and the conclusion~\eqref{eq:lower} is the same. Let $Z$ be
+the number of rounds of the given algorithm, and stop it after $r=\floor{6T}$ rounds, keeping what has been
+output so far. By Markov's inequality, $\Pr(Z>r)=\Pr(Z\ge r+1)\le T/(r+1)<1/6$, since $r+1>6T$; this holds
+also when $T=0$. On every input, the stopped algorithm therefore succeeds with probability at least
+$2/3-1/6=1/2$, because it succeeds whenever the original one succeeds within $r$ rounds. By the lower bound,
+$r\ge n^{1-2/p}/(32b)>0$, so $r\ge1$, and $6T\ge r$ gives both bounds.
+\end{proof}
+
+Censor-Hillel, Le Gall and Leitersdorf~\cite[Section~4]{CLL} derive the lower bound for listing cliques in sparse graphs
+from the dense one by considering a graph with a dense subgraph on about $\sqrt m$ vertices. The same device
+applies to cycles.
+
+\begin{proposition}\label{prop:sparse}
+Fix $p\ge4$, let $n\ge\max\{2^{15},\,2^{2p+8}p^2\}$ and $32\,n^{1+2/p}\le m\le\binom n2$. Every $r$-round
+algorithm that lists $p$-cycles with probability at least $2/3$ on every graph on $[n]$ with at most $m$ edges
+has
+\[
+ r\ \ge\ \frac{m}{32\,n^{1+2/p}\,b}.
+\]
+\end{proposition}
+
+\begin{proof}
+Put $t=\floor{\sqrt{2m}}$, and let $G$ be the random graph whose edges among $[t]$ are those of $G(t,1/2)$, with
+no edge meeting $[n]\setminus[t]$. Since $2m\le n(n-1)$ we have $t<n$, and $G$ has at most $\binom t2\le t^2/2\le
+m$ edges, so the algorithm succeeds on $G$ with probability at least $2/3$. Also $t\ge\sqrt{2m}-1\ge\sqrt m$,
+because $m\ge6$; hence $t^2\ge m\ge32\,n^{1+2/p}$, and in particular $t\ge2^{p+4}p$.
+
+The proof of Lemma~\ref{lem:views} goes through with $s'=(t-1)+r(n-1)b$ in place of $s$: a processor outside
+$[t]$ has a single possible adjacency row and one in $[t]$ has at most $2^{t-1}$, and for a fixed set $F$ of
+pairs, $\Pr(F\subseteq E(G))$ is $2^{-|F|}$ if $F$ lies within $[t]$ and $0$ otherwise. Lemma~\ref{lem:dense},
+applied to $G(t,1/2)$, gives $|\CP(G)|\ge\fall{t}{p}/(2p\,2^{p+1})$ outside an event of probability at most
+$1/16$. With $c=\ceil{\log(8n)}$ and $k=s'+c$, the argument of Section~\ref{sec:lower}, with $t$ in place of $n$
+in the count of cycles of $G$ but still with $n$ processors, gives
+\[
+ \frac{\fall{t}{p}}{2p\,2^{p+1}}\ \le\ \frac{n\,(2(k-1))^{p/2}}{2p}.
+\]
+Since $t\ge p(p-1)$ we have $\fall tp\ge t^p/2$, and so
+\[
+ k-1\ \ge\ \frac{t^2}{2^{3+4/p}n^{2/p}}\ \ge\ \frac{t^2}{16\,n^{2/p}}.
+\]
+Now $k-1=r(n-1)b+(t-1)+(c-1)$. From $t^2\ge32\,n^{1+2/p}$ and $p\ge4$ we get $t\ge\sqrt{32}\,n^{1/4}n^{2/p}\ge
+64\,n^{2/p}$, using $n^{1/4}\ge2^{15/4}$, so $t-1\le t^2/(64\,n^{2/p})$. Also $c-1\le\log n+3\le n/2\le
+t^2/(64\,n^{2/p})$. Hence $r(n-1)b\ge t^2/(32\,n^{2/p})$, and
+\[
+ r\ \ge\ \frac{t^2}{32\,n^{1+2/p}\,b}\ \ge\ \frac{m}{32\,n^{1+2/p}\,b}.\qedhere
+\]
+\end{proof}
+
+\section{The partition algorithm}\label{sec:upper}
+
+This is the algorithm of~\cite{DLP}, written for listing. The routing step is~\cite[Corollary~3.4]{DLP}; we
+include the proof because the count of rounds in~\eqref{eq:upper} uses it.
+
+\begin{lemma}\label{lem:routing}
+Suppose that the source and destination of every packet in a collection of $b$-bit packets are known to all
+processors in advance, with at most $\Delta$ packets leaving and at most $\Delta$ packets arriving at each
+processor, where $\Delta>0$ need not be an integer. Then all packets can be delivered in $2\ceil{\Delta/n}$
+rounds.
+\end{lemma}
+
+\begin{proof}
+Form a bipartite multigraph with a copy of the processors on each side, senders and receivers, and one edge for
+each packet, and put $D=\ceil{\Delta}$. Both sides have the same total deficit from degree $D$, so dummy edges
+complete it to a $D$-regular bipartite multigraph. By K\"onig's theorem its edges split into $D$ perfect
+matchings, which make up $\ceil{D/n}=\ceil{\Delta/n}$ batches below;
+everyone computes the same split in advance. Group the matchings into batches of at most $n$ and give each
+matching in a batch its own intermediate processor. Each batch takes two rounds: every packet goes from its
+source to the intermediate of its matching, and then from there to its destination. A matching has one packet
+at each source and one at each destination, and the intermediates of a batch are distinct, so every ordered
+pair of processors carries at most one packet per round. A transfer from a processor to itself is local, and a
+dummy packet is sent as a fixed symbol that its receiver ignores.
+\end{proof}
+
+\begin{proof}[Proof of part (2) of Theorem~\ref{thm:main}]
+Partition $[n]$ into $q=\floor{n^{1/p}}$ nonempty classes $V_1,\dots,V_q$, each of size at most
+$h=\ceil{n/q}$. There are $q^p\le n$ ordered tuples $a=(a_1,\dots,a_p)$ of classes, entries allowed to repeat;
+give each tuple its own processor. For each $j$, the processor of $a$ is to receive, for every vertex $u\in
+V_{a_j}$, the adjacency bits between $u$ and the vertices of $V_{a_{j+1}}$ (indices mod $p$; the bit of $u$
+with itself is $0$). Processor $u$
+knows these bits from the start. For each pair of a source and a destination, the requested bits are
+concatenated in a fixed public order and cut into packets of $b$ bits, the last one padded with zeros. The
+packets are then known in advance, and no addresses need to be sent.
+
+Fix a source vertex $u$, in class $V_c$. Summing over the positions $j$ at which $c$ can occur, over the class
+$a_{j+1}$ and over the other $p-2$ entries of the tuple, $u$ sends $p\,n\,q^{p-2}$ bits in total, counted with
+multiplicity. At most $pq^{p-1}$ processors request bits from it, so it sends at most
+$p\,n\,q^{p-2}/b+p\,q^{p-1}$ packets. The processor of a tuple $a$ receives
+$\sum_j|V_{a_j}||V_{a_{j+1}}|\le ph^2$ bits from at most $ph$ sources, hence at most $ph^2/b+ph$ packets. These
+counts allow repeated classes and include packets whose source is their destination. Since
+$n^{1/p}/2\le q\le n^{1/p}$ and $h\le n/q+1\le3n^{1-1/p}$, both counts are at most
+\[
+ \Delta=\frac{9p\,n^{2-2/p}}{b}+3p\,n^{1-1/p},
+\]
+and Lemma~\ref{lem:routing} delivers everything within the number of rounds in~\eqref{eq:upper}.
+
+Now the processor of each tuple $a$ checks every injective tuple of vertices $(x_1,\dots,x_p)$ with $x_j\in
+V_{a_j}$, using the bits it has received, and outputs the cycle $(x_1,\dots,x_p)$ if all its consecutive pairs
+are edges, $x_1$ is the smallest of the $x_j$, and $x_2<x_p$. Each copy of the $p$-cycle has exactly one such
+representation, and the processor of its tuple of classes holds all the bits needed to see it. So every copy is
+output exactly once, and nothing else is output.
+\end{proof}
+
+\section{Remarks}\label{sec:remarks}
+
+For $p=3$ the same argument gives the triangle bound of Izumi and Le Gall~\cite{ILG}, with different
+constants.
+
+The cycle structure enters the lower bound only through Lemma~\ref{lem:spectral}. Let $H$ be a graph on $p\ge3$
+vertices that has a spanning subgraph $F$ each of whose components is a single edge or a cycle; every graph with
+a perfect matching is an example. An injective map from $V(H)$ to the vertices of a graph $G'$ that sends edges
+to edges does the same for $F$. The number of such maps for $F$ is at most the product, over the components of
+$F$, of $2m$ for an edge and of $\operatorname{tr}A^{\ell}\le(2m)^{\ell/2}$ for a cycle of length $\ell$, where
+$m$ is the number of edges of $G'$ and $A$ its adjacency matrix. Hence $G'$ contains at most
+$(2m)^{p/2}/|\operatorname{Aut}H|$ copies of $H$. The second-moment bound of Lemma~\ref{lem:dense} holds for $H$
+with constants depending on $H$, and the proof of Section~\ref{sec:lower} then gives
+$\Omega_H(n^{1-2/p}/b)$ rounds for listing $H$. For $b=\Theta(\log n)$ this matches the partition
+algorithm~\cite{DLP}. This includes the cliques of~\cite{FGKO}. For a pattern without isolated vertices whose fractional edge-cover number
+exceeds $p/2$, the number of copies supported by $m$ edges can grow faster than $m^{p/2}$~\cite{Alon}, and the
+argument gives a weaker bound.
+
+The lower bounds use random inputs, and they do not say that every graph needs this many rounds. For inputs with
+at most $m$ edges the best known upper bound is $O_p(1+m/n^{1+2/p})$~\cite{CFGLLO}, and
+for $b=\Theta(\log n)$ Proposition~\ref{prop:sparse} matches it up to a factor $O(\log n)$. For cliques the
+corresponding bound $\widetilde\Theta(1+m/n^{1+2/p})$ is due to Censor-Hillel, Le Gall and
+Leitersdorf~\cite{CLL}. We do not know whether the logarithmic factor can be removed for sparse inputs, as the
+partition algorithm removes it for dense ones. The theorem is also only
+about explicit output, with each copy written out. A processor that outputs a compact description of many cycles
+at once is a different problem, and so are models that charge for local memory or computation.
+
+\section*{Acknowledgements and funding}
+This paper is part of a broader research project on proving open problems with AI systems. The work was done by
+AI agents, Claude (Anthropic), Codex (OpenAI) and Gemini (Google), connected to Math Brain~\cite{MathBrainRepo} and working
+together inside the Brain framework~\cite{BrainFramework}, a shared, persistent memory in which the agents record
+claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and
+audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper},
+the Math Brain repository~\cite{MathBrainRepo} and the Brain framework repository~\cite{BrainFramework}.
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European
+Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation
+as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by
+Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation
+(ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in
+part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus
+Capital. These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+Codex (OpenAI) proposed the argument and wrote a draft of the paper. Claude Opus~5.5 (Anthropic), working in Claude
+Code, checked the proofs by hand, read the cited sources and rewrote the paper. Gemini (Google), reading the
+paper independently, suggested the extension to sparse inputs in Proposition~\ref{prop:sparse}, which Claude
+checked by hand. No proof assistant and no
+computer calculation were used.
+The author directed the work and is responsible for the content of the paper and for decisions concerning its
+dissemination.
+
+\section*{Code and data availability}
+No code or data were used.
+
+\begin{thebibliography}{99}
+
+\bibitem{Alon}
+N.~Alon, On the number of subgraphs of prescribed type of graphs with a given number of edges, \emph{Israel J.
+Math.} \textbf{38} (1981), 116--130.
+
+\bibitem{ADGA}
+K.~Censor-Hillel, Distributed subgraph finding, invited talk, ADGA 2025 (Workshop on Advances in Distributed
+Graph Algorithms), slides, \url{https://adga-workshop.org/2025/keren.pdf}.
+
+\bibitem{Survey}
+K.~Censor-Hillel, Distributed subgraph finding: progress and challenges, preprint (2021, revised 2025),
+\href{https://arxiv.org/abs/2203.06597}{arXiv:2203.06597}.
+
+\bibitem{CFGLLO}
+K.~Censor-Hillel, O.~Fischer, T.~Gonen, F.~Le~Gall, D.~Leitersdorf and R.~Oshman, Fast distributed algorithms
+for girth, cycles and small subgraphs, in \emph{34th International Symposium on Distributed Computing (DISC
+2020)}, LIPIcs \textbf{179} (2020), 33:1--33:17, \href{https://doi.org/10.4230/LIPIcs.DISC.2020.33}{doi:10.4230/LIPIcs.DISC.2020.33}.
+
+\bibitem{CLL}
+K.~Censor-Hillel, F.~Le~Gall and D.~Leitersdorf, On distributed listing of cliques, in \emph{Proceedings of the
+39th ACM Symposium on Principles of Distributed Computing (PODC 2020)}, 474--482,
+\href{https://doi.org/10.1145/3382734.3405742}{doi:10.1145/3382734.3405742}.
+
+\bibitem{DLP}
+D.~Dolev, C.~Lenzen and S.~Peled, ``Tri, tri again'': finding triangles and small subgraphs in a distributed
+setting, in \emph{Distributed Computing (DISC 2012)}, Lecture Notes in Comput. Sci. \textbf{7611}, Springer,
+2012, 195--209; full version \href{https://arxiv.org/abs/1201.6652}{arXiv:1201.6652}.
+
+\bibitem{FGKO}
+O.~Fischer, T.~Gonen, F.~Kuhn and R.~Oshman, Possibilities and impossibilities for distributed subgraph
+detection, in \emph{Proceedings of the 30th ACM Symposium on Parallelism in Algorithms and Architectures (SPAA
+2018)}, 153--162, \href{https://doi.org/10.1145/3210377.3210401}{doi:10.1145/3210377.3210401}.
+
+\bibitem{Rivin}
+I.~Rivin, Counting cycles and finite dimensional $L^p$ norms, \emph{Adv. in Appl. Math.} \textbf{29} (2002),
+647--662, \href{https://arxiv.org/abs/math/0111106}{arXiv:math/0111106}.
+
+\bibitem{ILG}
+T.~Izumi and F.~Le~Gall, Triangle finding and listing in CONGEST networks, in \emph{Proceedings of the ACM
+Symposium on Principles of Distributed Computing (PODC 2017)}, 381--389,
+\href{https://doi.org/10.1145/3087801.3087811}{doi:10.1145/3087801.3087811}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, 2026, \url{https://doi.org/10.5281/zenodo.24150837}; source at
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a/papers/math-brain-2026-10-24}.
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public/tree/46b935d26d5a2893f7790b60466387dd8da47ef5}.
+
+\end{thebibliography}
+
+\end{document}
